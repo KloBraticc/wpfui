@@ -65,7 +65,7 @@ public abstract class NavigationBase : System.Windows.Controls.Control, INavigat
     public static readonly DependencyProperty TransitionDurationProperty = DependencyProperty.Register(
         nameof(TransitionDuration),
         typeof(int), typeof(NavigationBase),
-        new PropertyMetadata(320, OnTransitionDurationChanged));
+        new PropertyMetadata(380, OnTransitionDurationChanged));
 
     /// <summary>
     /// Property for <see cref="TransitionType"/>.

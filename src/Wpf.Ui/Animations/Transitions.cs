@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using Wpf.Ui.Hardware;
 
 namespace Wpf.Ui.Animations
@@ -59,8 +60,8 @@ namespace Wpf.Ui.Animations
         }
         private const int MinDuration = 250;
         private const int MaxDuration = 2000;
-        private static readonly IEasingFunction FadeEase = CreateEase();
-        private static readonly IEasingFunction MoveEase = CreateEase();
+        private static readonly IEasingFunction FadeEase = CreateFadeEase();
+        private static readonly IEasingFunction MoveEase = CreateMoveEase();
         private static readonly DependencyProperty IsTransitionTransformProperty =
             DependencyProperty.RegisterAttached(
                 "IsTransitionTransform",
@@ -272,11 +273,8 @@ namespace Wpf.Ui.Animations
             long generation = NextTransitionGeneration(element);
             ResetAnimation(element, UIElement.OpacityProperty, 0);
 
-            RenderReady.Run(element, () =>
+            RunWhenLoaded(element, generation, () =>
             {
-                if (!IsCurrentTransition(element, generation))
-                    return;
-
                 ResetAnimation(element, UIElement.OpacityProperty, 1);
                 RenderReady.Hold(element, TimeSpan.FromMilliseconds(durationMilliseconds));
                 Animate(element, UIElement.OpacityProperty, 0, 1, durationMilliseconds, FadeEase);
@@ -297,9 +295,9 @@ namespace Wpf.Ui.Animations
             ResetAnimation(element, UIElement.OpacityProperty, fade ? 0 : 1);
             List<TranslateTransform>? held = CollectHeldTransforms(element, offsetX, offsetY);
 
-            RenderReady.Run(element, () =>
+            RunWhenLoaded(element, generation, () =>
             {
-                if (!IsCurrentTransition(element, generation) || transform.IsFrozen)
+                if (transform.IsFrozen)
                     return;
 
                 if (held != null)
@@ -331,6 +329,40 @@ namespace Wpf.Ui.Animations
                 if (fade)
                     Animate(element, UIElement.OpacityProperty, 0, 1, durationMilliseconds, FadeEase);
             });
+        }
+
+        private static void RunWhenLoaded(FrameworkElement element, long generation, Action start)
+        {
+            if (element.IsLoaded)
+            {
+                RenderReady.Run(element, () =>
+                {
+                    if (IsCurrentTransition(element, generation))
+                        start();
+                });
+                return;
+            }
+
+            RoutedEventHandler? onLoaded = null;
+            onLoaded = (_, _) =>
+            {
+                element.Loaded -= onLoaded;
+                if (!IsCurrentTransition(element, generation))
+                    return;
+
+                element.Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(() =>
+                {
+                    if (!IsCurrentTransition(element, generation))
+                        return;
+
+                    RenderReady.Run(element, () =>
+                    {
+                        if (IsCurrentTransition(element, generation))
+                            start();
+                    });
+                }));
+            };
+            element.Loaded += onLoaded;
         }
 
         private static void Animate(
@@ -499,9 +531,16 @@ namespace Wpf.Ui.Animations
             return null;
         }
 
-        private static CubicEase CreateEase()
+        private static CubicEase CreateFadeEase()
         {
             CubicEase easing = new() { EasingMode = EasingMode.EaseOut };
+            easing.Freeze();
+            return easing;
+        }
+
+        private static QuarticEase CreateMoveEase()
+        {
+            QuarticEase easing = new() { EasingMode = EasingMode.EaseOut };
             easing.Freeze();
             return easing;
         }
