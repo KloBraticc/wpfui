@@ -22,7 +22,7 @@
     <Thickness x:Key="ComboBoxChevronMargin">8,0,10,0</Thickness>
     <Thickness x:Key="ComboBoxItemMargin">5,2,5,2</Thickness>
     <Thickness x:Key="ComboBoxItemContentMargin">11,5,11,7</Thickness>
-    <system:Double x:Key="ComboBoxChevronSize">11.0</system:Double>
+    <system:Double x:Key="ComboBoxChevronSize">12.0</system:Double>
     <system:Double x:Key="ComboBoxMinHeight">32.0</system:Double>
     <system:Double x:Key="ComboBoxPopupMinHeight">46.0</system:Double>
     <system:Double x:Key="ComboBoxPopupMaxHeight">380.0</system:Double>
@@ -325,7 +325,7 @@
                                                 VerticalAlignment="Center"
                                                 FontSize="{StaticResource ComboBoxChevronSize}"
                                                 RenderTransformOrigin="0.5, 0.5"
-                                                Symbol="ChevronDown24">
+                                                Symbol="ChevronDown16">
                                                 <controls:SymbolIcon.RenderTransform>
                                                     <RotateTransform Angle="0" />
                                                 </controls:SymbolIcon.RenderTransform>
