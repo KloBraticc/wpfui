@@ -174,7 +174,8 @@ public class Breadcrumb : System.Windows.Controls.Control
         _showingOrigin = header.Length == 0 && !String.IsNullOrEmpty(origin) && !ReferenceEquals(_origin, _lastItem) && _content is DependencyObject element && GetShowsOrigin(element);
         string? rootTitle = !_showingOrigin && header.Length > 0 && _content is DependencyObject titled ? GetRootTitle(titled) : null;
         Current = _showingOrigin ? origin! : String.IsNullOrEmpty(rootTitle) ? _pageName : rootTitle;
-        SubPage = _showingOrigin ? _pageName : header;
+        string subPage = _showingOrigin ? _pageName : header;
+        SubPage = String.Equals(subPage.Trim(), Current.Trim(), StringComparison.CurrentCultureIgnoreCase) ? String.Empty : subPage;
         INavigationItem? root = _showingOrigin ? _origin : _lastItem;
         if (ReferenceEquals(root, RootItem))
             return;
