@@ -80,9 +80,7 @@ internal class Utilities
             if (!IsOSVistaOrNewer || !System.OperatingSystem.IsWindows())
                 return false;
 
-            Interop.Dwmapi.DwmIsCompositionEnabled(out var pfEnabled);
-
-            return pfEnabled != 0;
+            return Interop.Dwmapi.DwmIsCompositionEnabled(out var pfEnabled) == 0 && pfEnabled != 0;
         }
     }
 
