@@ -19,7 +19,7 @@
     <Thickness x:Key="CardActionIconMargin">0,0,14,0</Thickness>
     <Thickness x:Key="CardActionChevronMargin">4,0,0,0</Thickness>
     <system:Double x:Key="CardActionIconSize">24.0</system:Double>
-    <system:Double x:Key="CardActionChevronSize">20.0</system:Double>
+    <system:Double x:Key="CardActionChevronSize">18.0</system:Double>
 
     <Style x:Key="DefaultUiCardActionStyle" TargetType="{x:Type controls:CardAction}">
         <!--  Universal WPF UI focus  -->

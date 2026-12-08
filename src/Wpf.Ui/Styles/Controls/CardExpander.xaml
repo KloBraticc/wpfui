@@ -20,7 +20,7 @@
     <Thickness x:Key="CardExpanderContentMargin">14,0,0,0</Thickness>
     <Thickness x:Key="CardExpanderChevronMargin">4,0,0,0</Thickness>
     <system:Double x:Key="CardExpanderIconSize">24.0</system:Double>
-    <system:Double x:Key="CardExpanderChevronSize">20.0</system:Double>
+    <system:Double x:Key="CardExpanderChevronSize">18.0</system:Double>
 
     <ControlTemplate x:Key="DefaultUiCardExpanderToggleButtonStyle" TargetType="{x:Type ToggleButton}">
         <Grid Margin="{TemplateBinding Padding}" Background="Transparent">
