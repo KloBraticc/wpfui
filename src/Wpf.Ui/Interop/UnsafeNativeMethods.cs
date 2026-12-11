@@ -52,7 +52,7 @@ public static unsafe partial class UnsafeNativeMethods
             handle,
             Dwmapi.DWMWINDOWATTRIBUTE.DWMWA_WINDOW_CORNER_PREFERENCE,
             ref pvAttribute,
-            Marshal.SizeOf<int>()) == 0;
+            sizeof(int)) == 0;
     }
 
     #endregion
@@ -90,7 +90,7 @@ public static unsafe partial class UnsafeNativeMethods
             handle,
             dwAttribute,
             ref pvAttribute,
-            Marshal.SizeOf<int>()) == 0;
+            sizeof(int)) == 0;
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public static unsafe partial class UnsafeNativeMethods
             handle,
             dwAttribute,
             ref pvAttribute,
-            Marshal.SizeOf<int>()) == 0;
+            sizeof(int)) == 0;
     }
 
     #endregion
@@ -213,7 +213,7 @@ public static unsafe partial class UnsafeNativeMethods
             handle,
             Dwmapi.DWMWINDOWATTRIBUTE.DWMWA_SYSTEMBACKDROP_TYPE,
             ref backdropPvAttribute,
-            Marshal.SizeOf<int>()) == 0;
+            sizeof(int)) == 0;
     }
 
     /// <summary>
@@ -244,13 +244,13 @@ public static unsafe partial class UnsafeNativeMethods
             handle,
             Dwmapi.DWMWINDOWATTRIBUTE.DWMWA_MICA_EFFECT,
             ref pvAttribute,
-            Marshal.SizeOf<int>());
+            sizeof(int));
 
         Dwmapi.DwmSetWindowAttribute(
             handle,
             Dwmapi.DWMWINDOWATTRIBUTE.DWMWA_SYSTEMBACKDROP_TYPE,
             ref backdropPvAttribute,
-            Marshal.SizeOf<int>());
+            sizeof(int));
 
         return true;
     }
@@ -276,7 +276,7 @@ public static unsafe partial class UnsafeNativeMethods
         var pvAttribute = 0x0;
 
         Dwmapi.DwmGetWindowAttribute(handle, Dwmapi.DWMWINDOWATTRIBUTE.DWMWA_SYSTEMBACKDROP_TYPE, ref pvAttribute,
-            Marshal.SizeOf<int>());
+            sizeof(int));
 
         return pvAttribute == GetBackdropAttribute(backdropType);
     }
@@ -316,7 +316,7 @@ public static unsafe partial class UnsafeNativeMethods
         var pvAttribute = 0x0;
 
         Dwmapi.DwmGetWindowAttribute(handle, Dwmapi.DWMWINDOWATTRIBUTE.DWMWA_MICA_EFFECT, ref pvAttribute,
-            Marshal.SizeOf<int>());
+            sizeof(int));
 
         return pvAttribute == 0x1;
     }
@@ -345,7 +345,7 @@ public static unsafe partial class UnsafeNativeMethods
             handle,
             Dwmapi.DWMWINDOWATTRIBUTE.DWMWA_MICA_EFFECT,
             ref backdropPvAttribute,
-            Marshal.SizeOf<int>()) == 0;
+            sizeof(int)) == 0;
     }
 
     #endregion
@@ -431,29 +431,24 @@ public static unsafe partial class UnsafeNativeMethods
     /// </summary>
     public static Color GetDwmColor()
     {
-        byte[] values;
+        if (!IsWindowsPlatform)
+            return Colors.White;
 
         try
         {
             Marshal.ThrowExceptionForHR(Dwmapi.DwmGetColorizationParameters(out var dwmParams));
-            values = BitConverter.GetBytes(dwmParams.clrColor);
+            uint color = dwmParams.clrColor;
+
+            return Color.FromRgb(
+                (byte)(color >> 16),
+                (byte)(color >> 8),
+                (byte)color
+            );
         }
         catch (Exception)
         {
-            values = new byte[]
-            {
-                255,
-                255,
-                255
-            };
+            return Colors.White;
         }
-
-        return Color.FromArgb(
-            255,
-            values[2],
-            values[1],
-            values[0]
-        );
     }
 
     #endregion
@@ -586,7 +581,7 @@ public static unsafe partial class UnsafeNativeMethods
             hWnd,
             UxTheme.WINDOWTHEMEATTRIBUTETYPE.WTA_NONCLIENT,
             ref wtaOptions,
-            (uint)Marshal.SizeOf<UxTheme.WTA_OPTIONS>()));
+            UxTheme.WTA_OPTIONS.Size));
 
         return true;
     }
@@ -625,7 +620,7 @@ public static unsafe partial class UnsafeNativeMethods
             hWnd,
             UxTheme.WINDOWTHEMEATTRIBUTETYPE.WTA_NONCLIENT,
             ref wtaOptions,
-            (uint)Marshal.SizeOf<UxTheme.WTA_OPTIONS>()));
+            UxTheme.WTA_OPTIONS.Size));
 
         var windowDpi = Ui.Dpi.DpiHelper.GetWindowDpi(hWnd);
 

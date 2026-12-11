@@ -640,6 +640,12 @@ public class TitleBar : System.Windows.Controls.Control, IThemeControl
 
     private void RefreshCaptionHover()
     {
+        if (_captionButtons.Length == 0)
+        {
+            StopCaptionHoverTimer();
+            return;
+        }
+
         bool anyHovered = false;
         Interop.WinDef.POINT cursor = default;
         bool useCursor = System.OperatingSystem.IsWindows() && Interop.User32.GetCursorPos(out cursor);

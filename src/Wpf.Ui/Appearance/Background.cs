@@ -138,17 +138,13 @@ namespace Wpf.Ui.Appearance
                 return false;
 
             var windowHandle = new WindowInteropHelper(window).Handle;
+
+            // Restoring the content background already removes the native backdrop
+            // and the handle from the modified list. Doing it again only repeats
+            // the same DWM calls.
             RestoreContentBackground(window);
 
-            if (windowHandle == IntPtr.Zero)
-                return false;
-
-            UnsafeNativeMethods.RemoveWindowBackdrop(windowHandle);
-
-            if (AppearanceData.HasHandle(windowHandle))
-                AppearanceData.RemoveHandle(windowHandle);
-
-            return true;
+            return windowHandle != IntPtr.Zero;
         }
 
         public static bool Remove(IntPtr handle)
@@ -239,6 +235,9 @@ namespace Wpf.Ui.Appearance
 
         internal static void RemoveAll()
         {
+            if (AppearanceData.ModifiedBackgroundHandles.Count == 0)
+                return;
+
             var handles = AppearanceData.ModifiedBackgroundHandles.ToArray();
             foreach (var singleHandle in handles)
             {
@@ -254,6 +253,9 @@ namespace Wpf.Ui.Appearance
 
         internal static void UpdateAll(ThemeType themeType, BackgroundType backdropType = BackgroundType.Unknown)
         {
+            if (AppearanceData.ModifiedBackgroundHandles.Count == 0)
+                return;
+
             var handles = AppearanceData.ModifiedBackgroundHandles.ToArray();
 
             foreach (var singleHandle in handles)

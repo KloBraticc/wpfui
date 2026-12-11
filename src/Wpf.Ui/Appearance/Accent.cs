@@ -224,17 +224,24 @@ public static class Accent
         Application.Current.Resources["SystemAccentColorSecondary"] = secondaryAccent;
         Application.Current.Resources["SystemAccentColorTertiary"] = tertiaryAccent;
 
-        Application.Current.Resources["SystemAccentBrush"] = CreateBrush(secondaryAccent);
-        Application.Current.Resources["SystemAccentColorBrush"] = CreateBrush(systemAccent);
-        Application.Current.Resources["SystemAccentColorPrimaryBrush"] = CreateBrush(primaryAccent);
-        Application.Current.Resources["SystemAccentColorSecondaryBrush"] = CreateBrush(secondaryAccent);
-        Application.Current.Resources["SystemAccentColorTertiaryBrush"] = CreateBrush(tertiaryAccent);
-        Application.Current.Resources["SystemFillColorAttentionBrush"] = CreateBrush(secondaryAccent);
-        Application.Current.Resources["AccentTextFillColorPrimaryBrush"] = CreateBrush(tertiaryAccent);
-        Application.Current.Resources["AccentTextFillColorSecondaryBrush"] = CreateBrush(tertiaryAccent);
-        Application.Current.Resources["AccentTextFillColorTertiaryBrush"] = CreateBrush(secondaryAccent);
-        Application.Current.Resources["AccentFillColorSelectedTextBackgroundBrush"] = CreateBrush(systemAccent);
-        Application.Current.Resources["AccentFillColorDefaultBrush"] = CreateBrush(secondaryAccent);
+        // Frozen brushes are immutable, so one instance can be shared by every
+        // resource key that uses the same color.
+        var systemAccentBrush = CreateBrush(systemAccent);
+        var primaryAccentBrush = CreateBrush(primaryAccent);
+        var secondaryAccentBrush = CreateBrush(secondaryAccent);
+        var tertiaryAccentBrush = CreateBrush(tertiaryAccent);
+
+        Application.Current.Resources["SystemAccentBrush"] = secondaryAccentBrush;
+        Application.Current.Resources["SystemAccentColorBrush"] = systemAccentBrush;
+        Application.Current.Resources["SystemAccentColorPrimaryBrush"] = primaryAccentBrush;
+        Application.Current.Resources["SystemAccentColorSecondaryBrush"] = secondaryAccentBrush;
+        Application.Current.Resources["SystemAccentColorTertiaryBrush"] = tertiaryAccentBrush;
+        Application.Current.Resources["SystemFillColorAttentionBrush"] = secondaryAccentBrush;
+        Application.Current.Resources["AccentTextFillColorPrimaryBrush"] = tertiaryAccentBrush;
+        Application.Current.Resources["AccentTextFillColorSecondaryBrush"] = tertiaryAccentBrush;
+        Application.Current.Resources["AccentTextFillColorTertiaryBrush"] = secondaryAccentBrush;
+        Application.Current.Resources["AccentFillColorSelectedTextBackgroundBrush"] = systemAccentBrush;
+        Application.Current.Resources["AccentFillColorDefaultBrush"] = secondaryAccentBrush;
 
         Application.Current.Resources["AccentFillColorSecondaryBrush"] = CreateBrush(secondaryAccent, 0.9);
         Application.Current.Resources["AccentFillColorTertiaryBrush"] = CreateBrush(secondaryAccent, 0.8);

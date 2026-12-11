@@ -166,7 +166,7 @@ public class UiWindow : System.Windows.Window
     {
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
             return;
-        IntPtr handle = new WindowInteropHelper(this).Handle;
+        IntPtr handle = InteropHelper.Handle;
         if (handle == IntPtr.Zero)
             return;
         int color = unchecked((int)0xFFFFFFFE);
@@ -268,10 +268,11 @@ public class UiWindow : System.Windows.Window
 
     private void ApplyWindowCornerPreferenceInternal(WindowCornerPreference cornerPreference)
     {
-        if (InteropHelper.Handle == IntPtr.Zero)
+        IntPtr handle = InteropHelper.Handle;
+        if (handle == IntPtr.Zero)
             return;
 
-        UnsafeNativeMethods.ApplyWindowCornerPreference(InteropHelper.Handle, cornerPreference);
+        UnsafeNativeMethods.ApplyWindowCornerPreference(handle, cornerPreference);
     }
 
     private void ApplyWindowBackdropInternal(BackgroundType backdropType)

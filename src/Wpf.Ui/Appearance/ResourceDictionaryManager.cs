@@ -108,7 +108,7 @@ internal class ResourceDictionaryManager
         string source = dictionary?.Source?.OriginalString;
 
         return source != null &&
-               source.Contains(SearchNamespace, StringComparison.OrdinalIgnoreCase) &&
-               source.Contains(resourceLookup, StringComparison.OrdinalIgnoreCase);
+               source.Contains(resourceLookup, StringComparison.OrdinalIgnoreCase) &&
+               source.Contains(SearchNamespace, StringComparison.OrdinalIgnoreCase);
     }
 }

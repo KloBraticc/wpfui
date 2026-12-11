@@ -36,29 +36,29 @@ internal static class SystemTheme
         if (String.IsNullOrEmpty(currentTheme))
             return SystemThemeType.Unknown;
 
-        currentTheme = currentTheme.ToLower().Trim();
+        currentTheme = currentTheme.Trim();
 
         // This may be changed in the next versions, check the Insider previews
 
-        if (currentTheme.Contains("basic.theme"))
+        if (currentTheme.Contains("basic.theme", StringComparison.OrdinalIgnoreCase))
             return SystemThemeType.Light;
 
-        if (currentTheme.Contains("aero.theme"))
+        if (currentTheme.Contains("aero.theme", StringComparison.OrdinalIgnoreCase))
             return SystemThemeType.Light;
 
-        if (currentTheme.Contains("dark.theme"))
+        if (currentTheme.Contains("dark.theme", StringComparison.OrdinalIgnoreCase))
             return SystemThemeType.Dark;
 
-        if (currentTheme.Contains("themea.theme"))
+        if (currentTheme.Contains("themea.theme", StringComparison.OrdinalIgnoreCase))
             return SystemThemeType.Glow;
 
-        if (currentTheme.Contains("themeb.theme"))
+        if (currentTheme.Contains("themeb.theme", StringComparison.OrdinalIgnoreCase))
             return SystemThemeType.CapturedMotion;
 
-        if (currentTheme.Contains("themec.theme"))
+        if (currentTheme.Contains("themec.theme", StringComparison.OrdinalIgnoreCase))
             return SystemThemeType.Sunrise;
 
-        if (currentTheme.Contains("themed.theme"))
+        if (currentTheme.Contains("themed.theme", StringComparison.OrdinalIgnoreCase))
             return SystemThemeType.Flow;
 
         //if (currentTheme.Contains("custom.theme"))

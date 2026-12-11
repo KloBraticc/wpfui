@@ -30,6 +30,12 @@ internal class Utilities
         GetOSVersionFromRegistry();
 #endif
 
+    private static readonly Version _vistaVersion = new(6, 0);
+
+    private static readonly Version _windows7Version = new(6, 1);
+
+    private static readonly Version _windows8Version = new(6, 2);
+
     /// <summary>
     /// Whether the operating system is NT or newer. 
     /// </summary>
@@ -38,17 +44,17 @@ internal class Utilities
     /// <summary>
     /// Whether the operating system version is greater than or equal to 6.0.
     /// </summary>
-    public static bool IsOSVistaOrNewer => _osVersion >= new Version(6, 0);
+    public static bool IsOSVistaOrNewer => _osVersion >= _vistaVersion;
 
     /// <summary>
     /// Whether the operating system version is greater than or equal to 6.1.
     /// </summary>
-    public static bool IsOSWindows7OrNewer => _osVersion >= new Version(6, 1);
+    public static bool IsOSWindows7OrNewer => _osVersion >= _windows7Version;
 
     /// <summary>
     /// Whether the operating system version is greater than or equal to 6.2.
     /// </summary>
-    public static bool IsOSWindows8OrNewer => _osVersion >= new Version(6, 2);
+    public static bool IsOSWindows8OrNewer => _osVersion >= _windows8Version;
 
     /// <summary>
     /// Whether the operating system version is greater than or equal to 10.0* (build 10240).

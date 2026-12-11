@@ -18,7 +18,7 @@ internal static class AppearanceData
     /// <summary>
     /// Collection of handles that have a background effect applied.
     /// </summary>
-    public static List<IntPtr> ModifiedBackgroundHandles = new();
+    public static HashSet<IntPtr> ModifiedBackgroundHandles = new();
 
     /// <summary>
     /// Namespace for the XAML dictionaries.
@@ -63,8 +63,7 @@ internal static class AppearanceData
     /// </summary>
     public static void AddHandle(IntPtr hWnd)
     {
-        if (!ModifiedBackgroundHandles.Contains(hWnd))
-            ModifiedBackgroundHandles.Add(hWnd);
+        ModifiedBackgroundHandles.Add(hWnd);
     }
 
     /// <summary>
