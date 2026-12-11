@@ -11,7 +11,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using Wpf.Ui.Hardware;
 using Point = System.Windows.Point;
 
 namespace Wpf.Ui.Controls;
@@ -588,9 +587,7 @@ public class ToggleSwitch : System.Windows.Controls.Primitives.ToggleButton
 
     private static bool ShouldAnimate()
     {
-        return !HardwareAcceleration.AnimationsDisabled &&
-               SystemParameters.ClientAreaAnimation &&
-               !SystemParameters.HighContrast;
+        return true;
     }
 
     private static QuarticEase CreateSettleEase()
