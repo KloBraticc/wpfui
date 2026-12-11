@@ -11,12 +11,6 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v3
-      - uses: dorny/paths-filter@v2
-        id: changes
-        with:
-          filters: |
-            buildprops:
-              - 'Directory.Build.props'
 
       - name: Publish
         uses: alirezanet/publish-nuget@v3.0.4
