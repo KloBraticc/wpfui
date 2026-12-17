@@ -86,6 +86,12 @@ namespace Wpf.Ui.Animations
                 typeof(bool?),
                 typeof(Transitions),
                 new PropertyMetadata(null));
+        private static readonly DependencyProperty PendingCleanupProperty =
+            DependencyProperty.RegisterAttached(
+                "PendingCleanup",
+                typeof(Action),
+                typeof(Transitions),
+                new PropertyMetadata(null));
 
         public static bool ApplyVisibilityTransition(FrameworkElement? element, bool visible, int duration = 160)
         {
@@ -214,6 +220,16 @@ namespace Wpf.Ui.Animations
 
         public static bool ApplyTransition(object element, TransitionType type, int duration)
         {
+            return ApplyTransition(element, type, duration, null, false);
+        }
+
+        internal static bool ApplyTransition(
+            object element,
+            TransitionType type,
+            int duration,
+            FrameworkElement? waitTarget,
+            bool deferUntilReady)
+        {
             if (type == TransitionType.None ||
                 element is not FrameworkElement frameworkElement ||
                 AnimationState.IsLoading ||
@@ -232,25 +248,25 @@ namespace Wpf.Ui.Animations
                 switch (type)
                 {
                     case TransitionType.FadeIn:
-                        FadeIn(frameworkElement, duration);
+                        FadeIn(frameworkElement, duration, waitTarget, deferUntilReady);
                         return true;
                     case TransitionType.SlideBottom:
-                        Slide(frameworkElement, 0, 18, duration, false);
+                        Slide(frameworkElement, 0, 18, duration, false, waitTarget, deferUntilReady);
                         return true;
                     case TransitionType.SlideRight:
-                        Slide(frameworkElement, 16, 0, duration, false);
+                        Slide(frameworkElement, 16, 0, duration, false, waitTarget, deferUntilReady);
                         return true;
                     case TransitionType.SlideLeft:
-                        Slide(frameworkElement, -16, 0, duration, false);
+                        Slide(frameworkElement, -16, 0, duration, false, waitTarget, deferUntilReady);
                         return true;
                     case TransitionType.FadeInWithSlide:
-                        Slide(frameworkElement, 0, 18, duration, true);
+                        Slide(frameworkElement, 0, 18, duration, true, waitTarget, deferUntilReady);
                         return true;
                     case TransitionType.FadeInWithSlideRight:
-                        Slide(frameworkElement, 16, 0, duration, true);
+                        Slide(frameworkElement, 16, 0, duration, true, waitTarget, deferUntilReady);
                         return true;
                     case TransitionType.FadeInWithSlideLeft:
-                        Slide(frameworkElement, -16, 0, duration, true);
+                        Slide(frameworkElement, -16, 0, duration, true, waitTarget, deferUntilReady);
                         return true;
                     default:
                         return false;
@@ -268,12 +284,29 @@ namespace Wpf.Ui.Animations
             }
         }
 
-        private static void FadeIn(FrameworkElement element, int durationMilliseconds)
+        internal static void ResetTransition(FrameworkElement? element)
+        {
+            if (element is null ||
+                !element.Dispatcher.CheckAccess() ||
+                element.Dispatcher.HasShutdownStarted ||
+                element.Dispatcher.HasShutdownFinished)
+            {
+                return;
+            }
+
+            Reset(element);
+        }
+
+        private static void FadeIn(
+            FrameworkElement element,
+            int durationMilliseconds,
+            FrameworkElement? waitTarget = null,
+            bool deferUntilReady = false)
         {
             long generation = NextTransitionGeneration(element);
             ResetAnimation(element, UIElement.OpacityProperty, 0);
 
-            RunWhenLoaded(element, generation, () =>
+            RunWhenReady(element, waitTarget, deferUntilReady, generation, () =>
             {
                 ResetAnimation(element, UIElement.OpacityProperty, 1);
                 RenderReady.Hold(element, TimeSpan.FromMilliseconds(durationMilliseconds));
@@ -286,16 +319,18 @@ namespace Wpf.Ui.Animations
             double offsetX,
             double offsetY,
             int durationMilliseconds,
-            bool fade)
+            bool fade,
+            FrameworkElement? waitTarget = null,
+            bool deferUntilReady = false)
         {
             long generation = NextTransitionGeneration(element);
             TranslateTransform transform = GetTransitionTransform(element);
             ResetAnimation(transform, TranslateTransform.XProperty, offsetX);
             ResetAnimation(transform, TranslateTransform.YProperty, offsetY);
             ResetAnimation(element, UIElement.OpacityProperty, fade ? 0 : 1);
-            List<TranslateTransform>? held = CollectHeldTransforms(element, offsetX, offsetY);
+            List<TranslateTransform>? held = deferUntilReady ? null : CollectHeldTransforms(element, offsetX, offsetY);
 
-            RunWhenLoaded(element, generation, () =>
+            RunWhenReady(element, waitTarget, deferUntilReady, generation, () =>
             {
                 if (transform.IsFrozen)
                     return;
@@ -331,22 +366,37 @@ namespace Wpf.Ui.Animations
             });
         }
 
-        private static void RunWhenLoaded(FrameworkElement element, long generation, Action start)
+        private static void RunWhenReady(
+            FrameworkElement element,
+            FrameworkElement? waitTarget,
+            bool deferUntilReady,
+            long generation,
+            Action start)
         {
-            if (element.IsLoaded)
+            if (!deferUntilReady)
             {
-                RenderReady.Run(element, () =>
+                if (element.IsLoaded)
                 {
-                    if (IsCurrentTransition(element, generation))
-                        start();
-                });
+                    RenderReady.Run(element, () =>
+                    {
+                        if (IsCurrentTransition(element, generation))
+                            start();
+                    });
+                    return;
+                }
+
+                ScheduleAfterLoaded(element, element, generation, start, false);
                 return;
             }
 
-            RoutedEventHandler? onLoaded = null;
-            onLoaded = (_, _) =>
+            if (waitTarget != null && !waitTarget.IsLoaded)
             {
-                element.Loaded -= onLoaded;
+                ScheduleAfterLoaded(element, waitTarget, generation, start, true);
+                return;
+            }
+
+            element.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
                 if (!IsCurrentTransition(element, generation))
                     return;
 
@@ -361,8 +411,68 @@ namespace Wpf.Ui.Animations
                             start();
                     });
                 }));
-            };
-            element.Loaded += onLoaded;
+            }));
+        }
+
+        private static void ScheduleAfterLoaded(
+            FrameworkElement element,
+            FrameworkElement loadedTarget,
+            long generation,
+            Action start,
+            bool withIdleFallback)
+        {
+            bool triggered = false;
+            RoutedEventHandler? onLoaded = null;
+
+            void Detach()
+            {
+                if (onLoaded != null)
+                {
+                    loadedTarget.Loaded -= onLoaded;
+                    onLoaded = null;
+                }
+            }
+
+            void DispatchStart()
+            {
+                if (triggered)
+                    return;
+
+                triggered = true;
+                Detach();
+
+                if (!IsCurrentTransition(element, generation))
+                    return;
+
+                ClearPendingCleanup(element);
+
+                element.Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(() =>
+                {
+                    if (!IsCurrentTransition(element, generation))
+                        return;
+
+                    RenderReady.Run(element, () =>
+                    {
+                        if (IsCurrentTransition(element, generation))
+                            start();
+                    });
+                }));
+            }
+
+            onLoaded = (_, _) => DispatchStart();
+            element.SetValue(PendingCleanupProperty, (Action)Detach);
+            loadedTarget.Loaded += onLoaded;
+
+            if (withIdleFallback)
+            {
+                element.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
+                {
+                    if (triggered || !IsCurrentTransition(element, generation))
+                        return;
+
+                    DispatchStart();
+                }));
+            }
         }
 
         private static void Animate(
@@ -470,9 +580,19 @@ namespace Wpf.Ui.Animations
 
         private static long NextTransitionGeneration(DependencyObject target)
         {
+            ClearPendingCleanup(target);
             long generation = unchecked((long)target.GetValue(TransitionGenerationProperty) + 1);
             target.SetValue(TransitionGenerationProperty, generation);
             return generation;
+        }
+
+        private static void ClearPendingCleanup(DependencyObject target)
+        {
+            if (target.GetValue(PendingCleanupProperty) is Action cleanup)
+            {
+                target.ClearValue(PendingCleanupProperty);
+                cleanup();
+            }
         }
 
         private static bool IsCurrentTransition(DependencyObject target, long generation)
