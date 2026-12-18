@@ -14,6 +14,7 @@ using Wpf.Ui.Controls.Interfaces;
 namespace Wpf.Ui.Controls;
 
 [TemplatePart(Name = "PART_Root", Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
+[TemplatePart(Name = "PART_Sub", Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
 public class Breadcrumb : System.Windows.Controls.Control
 {
     public static readonly DependencyProperty CurrentProperty = DependencyProperty.Register(nameof(Current),
@@ -50,6 +51,34 @@ public class Breadcrumb : System.Windows.Controls.Control
         RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(Breadcrumb));
 
     private System.Windows.Controls.Primitives.ButtonBase? _root;
+
+    private System.Windows.Controls.Primitives.ButtonBase? _sub;
+
+    public static readonly DependencyProperty ShowsExpanderProperty = DependencyProperty.Register(nameof(ShowsExpander),
+        typeof(bool), typeof(Breadcrumb), new PropertyMetadata(false));
+
+    public static readonly DependencyProperty IsExpandedProperty = DependencyProperty.Register(nameof(IsExpanded),
+        typeof(bool), typeof(Breadcrumb), new PropertyMetadata(false));
+
+    public bool ShowsExpander
+    {
+        get => (bool)GetValue(ShowsExpanderProperty);
+        set => SetValue(ShowsExpanderProperty, value);
+    }
+
+    public bool IsExpanded
+    {
+        get => (bool)GetValue(IsExpandedProperty);
+        set => SetValue(IsExpandedProperty, value);
+    }
+
+    public bool IsExpanderMouseOver => _sub?.IsMouseOver == true;
+
+    public event EventHandler? ExpanderEntered;
+
+    public event EventHandler? ExpanderLeft;
+
+    public event EventHandler? ExpanderClicked;
 
     private Frame? _frame;
 
@@ -132,12 +161,45 @@ public class Breadcrumb : System.Windows.Controls.Control
         if (_root != null)
             _root.Click -= OnRootClick;
 
+        if (_sub != null)
+        {
+            _sub.Click -= OnSubClick;
+            _sub.MouseEnter -= OnSubMouseEnter;
+            _sub.MouseLeave -= OnSubMouseLeave;
+        }
+
         base.OnApplyTemplate();
 
         _root = GetTemplateChild("PART_Root") as System.Windows.Controls.Primitives.ButtonBase;
+        _sub = GetTemplateChild("PART_Sub") as System.Windows.Controls.Primitives.ButtonBase;
 
         if (_root != null)
             _root.Click += OnRootClick;
+
+        if (_sub != null)
+        {
+            _sub.Click += OnSubClick;
+            _sub.MouseEnter += OnSubMouseEnter;
+            _sub.MouseLeave += OnSubMouseLeave;
+        }
+    }
+
+    private void OnSubClick(object sender, RoutedEventArgs e)
+    {
+        if (ShowsExpander)
+            ExpanderClicked?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnSubMouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (ShowsExpander)
+            ExpanderEntered?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnSubMouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (ShowsExpander)
+            ExpanderLeft?.Invoke(this, EventArgs.Empty);
     }
 
     protected virtual void OnNavigated(INavigation sender, RoutedNavigationEventArgs e)

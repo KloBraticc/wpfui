@@ -88,18 +88,58 @@
                             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                             Symbol="ChevronRight20"
                             Visibility="Collapsed" />
-                        <TextBlock
-                            x:Name="SubText"
+                        <Button
+                            x:Name="PART_Sub"
                             Grid.Column="2"
                             VerticalAlignment="Center"
-                            MaxWidth="360"
-                            TextTrimming="CharacterEllipsis"
-                            ToolTip="{TemplateBinding SubPage}"
-                            FontSize="{TemplateBinding FontSize}"
-                            FontWeight="Medium"
-                            Foreground="{TemplateBinding Foreground}"
-                            Text="{TemplateBinding SubPage}"
-                            Visibility="Collapsed" />
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Focusable="False"
+                            IsHitTestVisible="False"
+                            Cursor="Arrow"
+                            Visibility="Collapsed">
+                            <Button.Template>
+                                <ControlTemplate TargetType="{x:Type Button}">
+                                    <Border
+                                        x:Name="Square"
+                                        Margin="-6,0"
+                                        Padding="6,0,6,2"
+                                        Background="Transparent"
+                                        CornerRadius="4">
+                                        <ContentPresenter VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Square" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="Square" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock
+                                    x:Name="SubText"
+                                    VerticalAlignment="Center"
+                                    MaxWidth="360"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip="{TemplateBinding SubPage}"
+                                    FontSize="{TemplateBinding FontSize}"
+                                    FontWeight="Medium"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Text="{TemplateBinding SubPage}" />
+                                <controls:SymbolIcon
+                                    x:Name="ExpanderIcon"
+                                    Margin="6,2,0,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="14"
+                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                    Symbol="ChevronRight20"
+                                    Visibility="Collapsed" />
+                            </StackPanel>
+                        </Button>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Icon" Value="{x:Static common:SymbolRegular.Empty}">
@@ -110,7 +150,14 @@
                             <Setter TargetName="RootText" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                             <Setter TargetName="RootIcon" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                             <Setter TargetName="Chevron" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="SubText" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_Sub" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="ShowsExpander" Value="True">
+                            <Setter TargetName="PART_Sub" Property="IsHitTestVisible" Value="True" />
+                            <Setter TargetName="ExpanderIcon" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="ExpanderIcon" Property="Symbol" Value="ChevronLeft20" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
