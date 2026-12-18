@@ -45,7 +45,7 @@
                                 <ControlTemplate TargetType="{x:Type Button}">
                                     <Border
                                         x:Name="Square"
-                                        Margin="-6,0"
+                                        Margin="-6,0,0,0"
                                         Padding="6,0,6,2"
                                         Background="Transparent"
                                         CornerRadius="4">
@@ -62,6 +62,42 @@
                                 </ControlTemplate>
                             </Button.Template>
                             <DockPanel>
+                            <StackPanel
+                                x:Name="RootExpanderHost"
+                                DockPanel.Dock="Right"
+                                Orientation="Horizontal"
+                                Visibility="Collapsed">
+                                <Border
+                                    Width="1"
+                                    Margin="8,4,0,2"
+                                    Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                            <Button
+                                x:Name="PART_RootExpander"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                Margin="0,2,0,0"
+                                Focusable="False"
+                                Cursor="Hand"
+                                Visibility="Collapsed">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="{x:Type Button}">
+                                        <Border x:Name="RootArrowSquare" Padding="7,0,7,0" Background="Transparent">
+                                            <ContentPresenter VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <controls:SymbolIcon
+                                    x:Name="RootExpanderIcon"
+                                    VerticalAlignment="Center"
+                                    FontSize="12"
+                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                    Symbol="ChevronRight20" />
+                            </Button>
+                            </StackPanel>
                             <controls:SymbolIcon
                                 x:Name="RootIcon"
                                 DockPanel.Dock="Left"
@@ -165,7 +201,16 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="SubBox" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
                         </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ShowsExpander" Value="True" />
+                                <Condition Property="HasSubPage" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootExpanderHost" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_Root" Property="IsHitTestVisible" Value="True" />
+                        </MultiTrigger>
                         <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="RootExpanderIcon" Property="Symbol" Value="ChevronLeft20" />
                             <Setter TargetName="ExpanderIcon" Property="Symbol" Value="ChevronLeft20" />
                         </Trigger>
                     </ControlTemplate.Triggers>
