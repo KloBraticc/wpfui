@@ -63,7 +63,7 @@
                             </Button.Template>
                             <DockPanel>
                             <StackPanel
-                                x:Name="RootExpanderHost"
+                                x:Name="RootExpanderHost" Margin="0,0,-6,0"
                                 DockPanel.Dock="Right"
                                 Orientation="Horizontal"
                                 Visibility="Collapsed">
