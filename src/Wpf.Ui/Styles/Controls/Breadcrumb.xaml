@@ -65,7 +65,7 @@
                             <controls:SymbolIcon
                                 x:Name="RootIcon"
                                 DockPanel.Dock="Left"
-                                Margin="0,1,8,0"
+                                Margin="0,1,5,0"
                                 VerticalAlignment="Center"
                                 FontSize="16"
                                 Foreground="{TemplateBinding Foreground}"
