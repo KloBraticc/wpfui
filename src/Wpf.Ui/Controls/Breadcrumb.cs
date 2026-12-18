@@ -63,6 +63,15 @@ public class Breadcrumb : System.Windows.Controls.Control
     public static readonly DependencyProperty IsExpandedProperty = DependencyProperty.Register(nameof(IsExpanded),
         typeof(bool), typeof(Breadcrumb), new PropertyMetadata(false));
 
+    public static readonly DependencyProperty RootTrailingProperty = DependencyProperty.Register(nameof(RootTrailing),
+        typeof(object), typeof(Breadcrumb), new PropertyMetadata(null));
+
+    public object? RootTrailing
+    {
+        get => GetValue(RootTrailingProperty);
+        set => SetValue(RootTrailingProperty, value);
+    }
+
     public bool ShowsExpander
     {
         get => (bool)GetValue(ShowsExpanderProperty);

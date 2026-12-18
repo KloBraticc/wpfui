@@ -97,6 +97,10 @@
                                     Symbol="ChevronRight20" />
                             </Button>
                             </StackPanel>
+                            <ContentPresenter
+                                DockPanel.Dock="Right"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding RootTrailing}" />
                             <controls:SymbolIcon
                                 x:Name="RootIcon"
                                 DockPanel.Dock="Left"
