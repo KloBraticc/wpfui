@@ -45,7 +45,7 @@
                                 <ControlTemplate TargetType="{x:Type Button}">
                                     <Border
                                         x:Name="Square"
-                                        Margin="-6,0,0,0"
+                                        Margin="0"
                                         Padding="6,0,6,2"
                                         Background="Transparent"
                                         CornerRadius="4">
