@@ -69,7 +69,7 @@
                                 Visibility="Collapsed">
                                 <Border
                                     Width="1"
-                                    Margin="8,4,0,2"
+                                    Height="14" VerticalAlignment="Center" Margin="8,2,0,0"
                                     Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
                             <Button
                                 x:Name="PART_RootExpander"
@@ -117,7 +117,7 @@
                         <controls:SymbolIcon
                             x:Name="Chevron"
                             Grid.Column="1"
-                            Margin="12,3,8,0"
+                            Margin="2,2,2,0"
                             VerticalAlignment="Center"
                             FontSize="14"
                             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
@@ -126,7 +126,7 @@
                         <Border
                             x:Name="SubBox"
                             Grid.Column="2"
-                            Margin="-6,0,0,0"
+                            Margin="0"
                             Padding="6,0,0,2"
                             VerticalAlignment="Center"
                             Background="Transparent"
@@ -140,13 +140,13 @@
                                     TextTrimming="CharacterEllipsis"
                                     ToolTip="{TemplateBinding SubPage}"
                                     FontSize="{TemplateBinding FontSize}"
-                                    FontWeight="Medium"
+                                    FontWeight="SemiBold"
                                     Foreground="{TemplateBinding Foreground}"
                                     Text="{TemplateBinding SubPage}" />
                                 <Border
                                     x:Name="ExpanderSplit"
                                     Width="1"
-                                    Margin="8,4,0,2"
+                                    Height="14" VerticalAlignment="Center" Margin="8,2,0,0"
                                     Background="{DynamicResource DividerStrokeColorDefaultBrush}"
                                     Visibility="Collapsed" />
                                 <Button
