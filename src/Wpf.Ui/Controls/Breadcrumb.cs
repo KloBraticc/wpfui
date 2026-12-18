@@ -14,7 +14,7 @@ using Wpf.Ui.Controls.Interfaces;
 namespace Wpf.Ui.Controls;
 
 [TemplatePart(Name = "PART_Root", Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
-[TemplatePart(Name = "PART_Sub", Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
+[TemplatePart(Name = "PART_Expander", Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
 public class Breadcrumb : System.Windows.Controls.Control
 {
     public static readonly DependencyProperty CurrentProperty = DependencyProperty.Register(nameof(Current),
@@ -171,7 +171,7 @@ public class Breadcrumb : System.Windows.Controls.Control
         base.OnApplyTemplate();
 
         _root = GetTemplateChild("PART_Root") as System.Windows.Controls.Primitives.ButtonBase;
-        _sub = GetTemplateChild("PART_Sub") as System.Windows.Controls.Primitives.ButtonBase;
+        _sub = GetTemplateChild("PART_Expander") as System.Windows.Controls.Primitives.ButtonBase;
 
         if (_root != null)
             _root.Click += OnRootClick;
