@@ -22,6 +22,15 @@ public class DropDownTitleButton : Button
     public static readonly DependencyProperty ChevronThicknessProperty = DependencyProperty.Register(nameof(ChevronThickness),
         typeof(double), typeof(DropDownTitleButton), new PropertyMetadata(2.0));
 
+    public static readonly DependencyProperty IsFlatProperty = DependencyProperty.Register(nameof(IsFlat),
+        typeof(bool), typeof(DropDownTitleButton), new PropertyMetadata(false));
+
+    public bool IsFlat
+    {
+        get => (bool)GetValue(IsFlatProperty);
+        set => SetValue(IsFlatProperty, value);
+    }
+
     public static readonly DependencyProperty DropDownOffsetProperty = DependencyProperty.Register(nameof(DropDownOffset),
         typeof(Point), typeof(DropDownTitleButton), new PropertyMetadata(new Point(0, 4)));
 

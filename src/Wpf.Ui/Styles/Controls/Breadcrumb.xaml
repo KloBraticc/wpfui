@@ -92,7 +92,7 @@
                                 <controls:SymbolIcon
                                     x:Name="RootExpanderIcon"
                                     VerticalAlignment="Center"
-                                    FontSize="12"
+                                    FontSize="16"
                                     Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                     Symbol="ChevronRight20" />
                             </Button>
@@ -175,7 +175,7 @@
                                     <controls:SymbolIcon
                                         x:Name="ExpanderIcon"
                                         VerticalAlignment="Center"
-                                        FontSize="12"
+                                        FontSize="16"
                                         Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                         Symbol="ChevronRight20" />
                                 </Button>
