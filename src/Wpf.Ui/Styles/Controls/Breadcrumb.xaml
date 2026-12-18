@@ -76,8 +76,7 @@
                                 Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                 Margin="0,2,0,0"
                                 Focusable="False"
-                                Cursor="Hand"
-                                Visibility="Collapsed">
+                                Cursor="Hand">
                                 <Button.Template>
                                     <ControlTemplate TargetType="{x:Type Button}">
                                         <Border x:Name="RootArrowSquare" Padding="7,0,7,0" Background="Transparent">
