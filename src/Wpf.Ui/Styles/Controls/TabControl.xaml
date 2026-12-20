@@ -31,14 +31,15 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TabPanel
+                        <UniformGrid
                             x:Name="HeaderPanel"
                             Grid.Row="0"
                             Margin="0"
                             Panel.ZIndex="1"
                             Background="Transparent"
                             IsItemsHost="True"
-                            KeyboardNavigation.TabIndex="1" />
+                            KeyboardNavigation.TabIndex="1"
+                            Rows="1" />
                         <Border
                             x:Name="Border"
                             Grid.Row="1"
@@ -82,7 +83,7 @@
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
         <Setter Property="KeyboardNavigation.IsTabStop" Value="True" />
         <Setter Property="Focusable" Value="True" />
-        <Setter Property="MinWidth" Value="180" />
+        <Setter Property="MinWidth" Value="0" />
         <Setter Property="Padding" Value="6" />
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
