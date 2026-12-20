@@ -21,6 +21,8 @@ namespace Wpf.Ui.Controls
 
         public static readonly DropShadowEffect Flyout = CreateWindowsFlyout();
 
+        public static readonly Thickness DropDownShadowRoom = PortableShadow.IsSupported ? new Thickness(16d, 16d, 16d, 24d) : new Thickness(0d);
+
         public static bool GetLayered(DependencyObject element) => (bool)element.GetValue(LayeredProperty);
 
         public static void SetLayered(DependencyObject element, bool value) => element.SetValue(LayeredProperty, value);

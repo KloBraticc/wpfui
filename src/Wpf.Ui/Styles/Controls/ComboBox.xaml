@@ -501,7 +501,7 @@
                             <Setter TargetName="DropDownShadow" Property="CacheMode" Value="{x:Null}" />
                             <Setter TargetName="DropDownShadow" Property="Effect" Value="{x:Null}" />
                             <Setter TargetName="DropDownShadow" Property="controls:PortableShadows.Layered" Value="True" />
-                            <Setter TargetName="DropDownBorder" Property="Margin" Value="16,16,16,24" />
+                            <Setter TargetName="DropDownBorder" Property="Margin" Value="{x:Static controls:PortableShadows.DropDownShadowRoom}" />
                         </Trigger>
                         <Trigger Property="IsDropDownOpen" Value="True">
                             <Trigger.EnterActions>
