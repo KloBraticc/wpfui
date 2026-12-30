@@ -4,9 +4,12 @@
 // All Rights Reserved.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Media;
 using System.Windows.Navigation;
 using Wpf.Ui.Common;
 using Wpf.Ui.Controls.Interfaces;
@@ -15,6 +18,7 @@ namespace Wpf.Ui.Controls;
 
 [TemplatePart(Name = "PART_Root", Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
 [TemplatePart(Name = "PART_Expander", Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
+[TemplatePart(Name = "PART_Trail", Type = typeof(ItemsControl))]
 [TemplatePart(Name = "PART_RootExpander", Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
 public class Breadcrumb : System.Windows.Controls.Control
 {
@@ -45,6 +49,12 @@ public class Breadcrumb : System.Windows.Controls.Control
     public static readonly DependencyProperty ShowsOriginProperty = DependencyProperty.RegisterAttached("ShowsOrigin",
         typeof(bool), typeof(Breadcrumb), new PropertyMetadata(false));
 
+    public static readonly DependencyProperty TrailProperty = DependencyProperty.RegisterAttached("Trail",
+        typeof(IReadOnlyList<BreadcrumbStep>), typeof(Breadcrumb), new PropertyMetadata(null));
+
+    private static readonly DependencyProperty PageTrailProperty = DependencyProperty.Register("PageTrail",
+        typeof(IReadOnlyList<BreadcrumbStep>), typeof(Breadcrumb), new PropertyMetadata(null, OnPageTrailChanged));
+
     private static readonly DependencyProperty PageHeaderProperty = DependencyProperty.Register("PageHeader",
         typeof(string), typeof(Breadcrumb), new PropertyMetadata(String.Empty, OnPageHeaderChanged));
 
@@ -56,6 +66,12 @@ public class Breadcrumb : System.Windows.Controls.Control
     private System.Windows.Controls.Primitives.ButtonBase? _sub;
 
     private System.Windows.Controls.Primitives.ButtonBase? _rootExpander;
+
+    private ItemsControl? _trail;
+
+    private BreadcrumbStep[] _steps = Array.Empty<BreadcrumbStep>();
+
+    private int _hiddenSteps;
 
     public static readonly DependencyProperty ShowsExpanderProperty = DependencyProperty.Register(nameof(ShowsExpander),
         typeof(bool), typeof(Breadcrumb), new PropertyMetadata(false));
@@ -146,6 +162,10 @@ public class Breadcrumb : System.Windows.Controls.Control
 
     public static void SetRootTitle(DependencyObject element, string? value) => element.SetValue(RootTitleProperty, value);
 
+    public static IReadOnlyList<BreadcrumbStep>? GetTrail(DependencyObject element) => (IReadOnlyList<BreadcrumbStep>?)element.GetValue(TrailProperty);
+
+    public static void SetTrail(DependencyObject element, IReadOnlyList<BreadcrumbStep>? value) => element.SetValue(TrailProperty, value);
+
     public static bool GetShowsOrigin(DependencyObject element) => (bool)element.GetValue(ShowsOriginProperty);
 
     public static void SetShowsOrigin(DependencyObject element, bool value) => element.SetValue(ShowsOriginProperty, value);
@@ -175,6 +195,7 @@ public class Breadcrumb : System.Windows.Controls.Control
 
         Unhook(_sub);
         Unhook(_rootExpander);
+        _trail?.RemoveHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, (RoutedEventHandler)OnStepClick);
 
         base.OnApplyTemplate();
 
@@ -187,6 +208,76 @@ public class Breadcrumb : System.Windows.Controls.Control
         _rootExpander = GetTemplateChild("PART_RootExpander") as System.Windows.Controls.Primitives.ButtonBase;
         Hook(_sub);
         Hook(_rootExpander);
+        _trail = GetTemplateChild("PART_Trail") as ItemsControl;
+        _trail?.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, (RoutedEventHandler)OnStepClick);
+        ShowSteps();
+    }
+
+    protected override Size MeasureOverride(Size constraint)
+    {
+        if (_steps.Length == 0)
+            return base.MeasureOverride(constraint);
+
+        Size unlimited = new(Double.PositiveInfinity, constraint.Height);
+        base.MeasureOverride(unlimited);
+        HideSteps(0);
+        for (int hidden = 1; hidden <= _steps.Length && base.MeasureOverride(unlimited).Width > constraint.Width; hidden++)
+            HideSteps(hidden);
+
+        return base.MeasureOverride(constraint);
+    }
+
+    private void HideSteps(int count)
+    {
+        if (_trail == null)
+            return;
+
+        _hiddenSteps = count;
+        DependencyObject? changed = null;
+        for (int i = 0; i < _trail.Items.Count; i++)
+        {
+            if (_trail.ItemContainerGenerator.ContainerFromIndex(i) is not UIElement container)
+                continue;
+
+            bool isShown = i switch
+            {
+                0 => count < _steps.Length,
+                1 => count > 0 && count < _steps.Length,
+                _ => i - 1 > count,
+            };
+            Visibility visibility = isShown ? Visibility.Visible : Visibility.Collapsed;
+            if (container.Visibility == visibility)
+                continue;
+
+            container.Visibility = visibility;
+            changed = VisualTreeHelper.GetParent(container);
+        }
+
+        for (; changed is UIElement part && !ReferenceEquals(part, this); changed = VisualTreeHelper.GetParent(changed))
+            part.InvalidateMeasure();
+    }
+
+    private void ShowSteps()
+    {
+        if (_trail == null)
+            return;
+
+        _hiddenSteps = 0;
+        _trail.ItemsSource = _steps.Length == 0 ? null : _steps.Take(1).Append(new BreadcrumbStep("\u2026", OpenHiddenStep)).Concat(_steps.Skip(1)).ToArray();
+        InvalidateMeasure();
+    }
+
+    private void OpenHiddenStep()
+    {
+        if (_hiddenSteps > 0 && _hiddenSteps < _steps.Length)
+            _steps[_hiddenSteps].Open();
+    }
+
+    private void OnStepClick(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (e.OriginalSource is FrameworkElement { DataContext: BreadcrumbStep step })
+            step.Open();
     }
 
     private void Hook(System.Windows.Controls.Primitives.ButtonBase? part)
@@ -261,7 +352,7 @@ public class Breadcrumb : System.Windows.Controls.Control
         string? rootTitle = !_showingOrigin && header.Length > 0 && _content is DependencyObject titled ? GetRootTitle(titled) : null;
         Current = _showingOrigin ? origin! : String.IsNullOrEmpty(rootTitle) ? _pageName : rootTitle;
         string subPage = _showingOrigin ? _pageName : header;
-        if (String.Equals(subPage.Trim(), Current.Trim(), StringComparison.CurrentCultureIgnoreCase))
+        if (_steps.Length == 0 && String.Equals(subPage.Trim(), Current.Trim(), StringComparison.CurrentCultureIgnoreCase))
         {
             bool hasOrigin = !String.IsNullOrEmpty(origin) && !ReferenceEquals(_origin, _lastItem) && _origin?.PageType != null
                 && !String.Equals(origin!.Trim(), subPage.Trim(), StringComparison.CurrentCultureIgnoreCase);
@@ -365,6 +456,7 @@ public class Breadcrumb : System.Windows.Controls.Control
     private void TrackContent(object? content)
     {
         BindingOperations.ClearBinding(this, PageHeaderProperty);
+        BindingOperations.ClearBinding(this, PageTrailProperty);
         _content = content;
 
         if (content is DependencyObject element && (String.IsNullOrEmpty(GetHeader(element)) || IsNavigationPage(content)))
@@ -372,10 +464,12 @@ public class Breadcrumb : System.Windows.Controls.Control
 
         if (content is DependencyObject page)
         {
+            SetBinding(PageTrailProperty, new Binding { Source = page, Path = new PropertyPath(TrailProperty), Mode = BindingMode.OneWay });
             SetBinding(PageHeaderProperty, new Binding { Source = page, Path = new PropertyPath(HeaderProperty), Mode = BindingMode.OneWay, FallbackValue = String.Empty, TargetNullValue = String.Empty });
             return;
         }
 
+        ClearValue(PageTrailProperty);
         ClearValue(PageHeaderProperty);
     }
 
@@ -412,6 +506,16 @@ public class Breadcrumb : System.Windows.Controls.Control
 
         if (_frame?.CanGoBack == true)
             _frame.GoBack();
+    }
+
+    private static void OnPageTrailChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not Breadcrumb breadcrumb)
+            return;
+
+        breadcrumb._steps = (e.NewValue as IReadOnlyList<BreadcrumbStep>)?.ToArray() ?? Array.Empty<BreadcrumbStep>();
+        breadcrumb.ShowSteps();
+        breadcrumb.Refresh();
     }
 
     private static void OnPageHeaderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

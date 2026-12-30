@@ -34,6 +34,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <Button
                             x:Name="PART_Root"
@@ -127,9 +128,60 @@
                             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                             Symbol="ChevronRight20"
                             Visibility="Collapsed" />
+                        <ItemsControl
+                            x:Name="PART_Trail"
+                            Grid.Column="2"
+                            VerticalAlignment="Center"
+                            Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type controls:BreadcrumbStep}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Focusable="False" Cursor="Arrow">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="{x:Type Button}">
+                                                    <Border
+                                                        x:Name="StepSquare"
+                                                        Padding="6,0,6,2"
+                                                        Background="Transparent"
+                                                        CornerRadius="4">
+                                                        <ContentPresenter VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="StepSquare" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsPressed" Value="True">
+                                                            <Setter TargetName="StepSquare" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                            <TextBlock
+                                                MaxWidth="260"
+                                                FontSize="{Binding FontSize, RelativeSource={RelativeSource AncestorType=controls:Breadcrumb}}"
+                                                FontWeight="SemiBold"
+                                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                Text="{Binding Text, Mode=OneTime}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </Button>
+                                        <controls:SymbolIcon
+                                            Margin="2,2,2,0"
+                                            VerticalAlignment="Center"
+                                            FontSize="14"
+                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                            Symbol="ChevronRight20" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                         <Border
                             x:Name="SubBox"
-                            Grid.Column="2"
+                            Grid.Column="3"
                             Margin="0"
                             Padding="6,0,0,2"
                             VerticalAlignment="Center"
