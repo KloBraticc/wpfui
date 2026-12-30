@@ -73,6 +73,13 @@ public static class ComboBoxDropDown
         new PropertyMetadata(false)
     );
 
+    private static readonly DependencyProperty IsClosingProperty = DependencyProperty.RegisterAttached(
+        "IsClosing",
+        typeof(bool),
+        typeof(ComboBoxDropDown),
+        new PropertyMetadata(false)
+    );
+
     static ComboBoxDropDown()
     {
         EventManager.RegisterClassHandler(typeof(ComboBox), UIElement.PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnComboBoxPressed), true);
@@ -133,11 +140,13 @@ public static class ComboBoxDropDown
         if (d is not Popup popup)
             return;
         popup.Opened -= OnPopupOpened;
+        popup.Closed -= OnPopupClosed;
         if (e.NewValue is true)
         {
             popup.Placement = PlacementMode.Custom;
             popup.CustomPopupPlacementCallback = (popupSize, targetSize, _) => PlaceFor(popup, popupSize, targetSize);
             popup.Opened += OnPopupOpened;
+            popup.Closed += OnPopupClosed;
         }
     }
 
@@ -228,6 +237,18 @@ public static class ComboBoxDropDown
         }
     }
 
+    private static void OnPopupClosed(object? sender, EventArgs e)
+    {
+        if (sender is Popup popup && OwnerOf(popup) is ComboBox comboBox)
+            comboBox.SetValue(IsClosingProperty, false);
+    }
+
+    private static void OnDropDownOpened(object? sender, EventArgs e)
+    {
+        if (sender is ComboBox comboBox && (bool)comboBox.GetValue(IsClosingProperty) && Part<Popup>(comboBox, "Popup") is { IsOpen: true } popup)
+            OnPopupOpened(popup, e);
+    }
+
     private static void HandlePopupOpened(object? sender)
     {
         if (sender is not Popup popup || OwnerOf(popup) is not ComboBox comboBox)
@@ -235,9 +256,11 @@ public static class ComboBoxDropDown
         if (!(bool)comboBox.GetValue(IsHookedProperty))
         {
             comboBox.SetValue(IsHookedProperty, true);
+            comboBox.DropDownOpened += OnDropDownOpened;
             comboBox.DropDownClosed += OnDropDownClosed;
             comboBox.Unloaded += OnComboBoxUnloaded;
         }
+        comboBox.SetValue(IsClosingProperty, false);
         _openComboBox = new WeakReference<ComboBox>(comboBox);
         comboBox.SetValue(SuppressReleaseProperty, Mouse.LeftButton == MouseButtonState.Pressed);
         if (!Motion)
@@ -285,6 +308,7 @@ public static class ComboBoxDropDown
         if (sender is not ComboBox comboBox)
             return;
         comboBox.IsDropDownOpen = false;
+        comboBox.DropDownOpened -= OnDropDownOpened;
         comboBox.DropDownClosed -= OnDropDownClosed;
         comboBox.Unloaded -= OnComboBoxUnloaded;
         comboBox.SetValue(IsHookedProperty, false);
@@ -294,6 +318,7 @@ public static class ComboBoxDropDown
     {
         if (sender is not ComboBox comboBox)
             return;
+        comboBox.SetValue(IsClosingProperty, Part<Popup>(comboBox, "Popup") is { IsOpen: true });
         ClearPressedItems(comboBox);
         if (!Motion)
             return;
