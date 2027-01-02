@@ -21,6 +21,12 @@ namespace Wpf.Ui.Controls
             typeof(ExpanderReveal),
             new PropertyMetadata(false, OnIsOpenChanged));
 
+        public static readonly DependencyProperty IsContentShownProperty = DependencyProperty.RegisterAttached(
+            "IsContentShown",
+            typeof(bool),
+            typeof(ExpanderReveal),
+            new PropertyMetadata(false));
+
         public static readonly DependencyProperty DurationProperty = DependencyProperty.RegisterAttached(
             "Duration",
             typeof(Duration),
@@ -61,6 +67,10 @@ namespace Wpf.Ui.Controls
 
         public static bool GetIsOpen(DependencyObject element) => (bool)element.GetValue(IsOpenProperty);
 
+        public static void SetIsContentShown(DependencyObject element, bool value) => element.SetValue(IsContentShownProperty, value);
+
+        public static bool GetIsContentShown(DependencyObject element) => (bool)element.GetValue(IsContentShownProperty);
+
         public static void SetDuration(DependencyObject element, Duration value) => element.SetValue(DurationProperty, value);
 
         public static Duration GetDuration(DependencyObject element) => (Duration)element.GetValue(DurationProperty);
@@ -76,6 +86,8 @@ namespace Wpf.Ui.Controls
 
             int generation = (int)element.GetValue(GenerationProperty) + 1;
             element.SetValue(GenerationProperty, generation);
+            if ((bool)e.NewValue)
+                SetIsContentShown(element, true);
 
             if (!Wpf.Ui.Animations.PortableRenderer.IsActive)
             {
@@ -393,6 +405,7 @@ namespace Wpf.Ui.Controls
             element.BeginAnimation(UIElement.OpacityProperty, null);
             element.Height = 0d;
             element.Opacity = 0d;
+            SetIsContentShown(element, false);
             if (Wpf.Ui.Animations.PortableRenderer.IsActive)
                 element.IsHitTestVisible = false;
         }

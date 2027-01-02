@@ -152,6 +152,7 @@
                                 controls:ExpanderReveal.IsOpen="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}">
                                 <ContentPresenter
                                     x:Name="ContentPresenter"
+                                    Visibility="Collapsed"
                                     Margin="{TemplateBinding Padding}"
                                     HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -160,6 +161,9 @@
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger SourceName="ContentPresenterBorder" Property="controls:ExpanderReveal.IsContentShown" Value="True">
+                            <Setter TargetName="ContentPresenter" Property="Visibility" Value="Visible" />
+                        </Trigger>
                         <Trigger Property="IsExpanded" Value="True">
                             <Setter TargetName="ContentPresenterBorder" Property="BorderThickness" Value="0,1,0,0" />
                         </Trigger>
